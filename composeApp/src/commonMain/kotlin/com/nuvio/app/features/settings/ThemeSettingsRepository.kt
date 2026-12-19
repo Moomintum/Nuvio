@@ -41,7 +41,7 @@ object ThemeSettingsRepository {
     private val _navBarStyle = MutableStateFlow(NavBarStyle.ADAPTIVE)
     val navBarStyle: StateFlow<NavBarStyle> = _navBarStyle.asStateFlow()
 
-    private val _navBarGlowEnabled = MutableStateFlow(true)
+    private val _navBarGlowEnabled = MutableStateFlow(false)
     val navBarGlowEnabled: StateFlow<Boolean> = _navBarGlowEnabled.asStateFlow()
 
     private var hasLoaded = false
@@ -68,7 +68,7 @@ object ThemeSettingsRepository {
         NativeTabBridge.publishAccentColor(ThemeColors.White.nativeAccentHex)
         NativeTabBridge.publishLiquidGlassEnabled(false)
         _selectedAppLanguage.value = AppLanguage.DEVICE
-        _navBarGlowEnabled.value = true
+        _navBarGlowEnabled.value = false
         _navBarStyle.value = NavBarStyle.ADAPTIVE
     }
 
@@ -89,7 +89,7 @@ object ThemeSettingsRepository {
         val appLanguage = AppLanguage.fromCode(ThemeSettingsStorage.loadSelectedAppLanguage())
         ThemeSettingsStorage.applySelectedAppLanguage(appLanguage.code)
         _selectedAppLanguage.value = appLanguage
-        _navBarGlowEnabled.value = ThemeSettingsStorage.loadNavBarGlowEnabled() ?: true
+        _navBarGlowEnabled.value = ThemeSettingsStorage.loadNavBarGlowEnabled() ?: false
         _navBarStyle.value = NavBarStyle.fromKey(ThemeSettingsStorage.loadNavBarStyle())
     }
 

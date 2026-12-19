@@ -114,6 +114,14 @@ internal fun NetflixHomeHeader(
                     contentDescription = profileName,
                     modifier = Modifier.size(36.dp),
                 )
+            } else {
+                Text(
+                    text = profileName.trim().take(1).uppercase().ifBlank { "?" },
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color.White,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }

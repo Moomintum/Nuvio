@@ -31,27 +31,39 @@ internal fun GlassBarSurface(hazeState: HazeState?, modifier: Modifier = Modifie
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && hazeState?.blurEnabled == true && glowStrength > 0f) {
         RefractedGlassBar(hazeState, modifier, glowStrength)
     } else {
+        // Premium static glass: no live blur and no shader, so scrolling stays smooth.
         Box(
-            modifier
-                .then(if (hazeState != null) Modifier.barBackdrop(hazeState) else Modifier)
-                .drawWithCache {
-                    val fill = GlassSurfaceColor.copy(alpha = if (hazeState != null) 0.55f else 0.82f)
-                    val edge = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.27f), Color.White.copy(alpha = 0.02f)),
+            modifier.drawWithCache {
+                val fill = Brush.verticalGradient(
+                    listOf(
+                        Color(0xFF262629).copy(alpha = 0.94f),
+                        Color(0xFF111113).copy(alpha = 0.96f),
+                    ),
+                )
+                val edge = Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.34f),
+                        Color.White.copy(alpha = 0.06f),
+                        Color.White.copy(alpha = 0.14f),
+                    ),
+                )
+                val topSheen = Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
+                    endY = size.height * 0.55f,
+                )
+                val width = 1.dp.toPx()
+                onDrawBehind {
+                    drawRect(fill)
+                    drawRect(topSheen)
+                    drawRoundRect(
+                        brush = edge,
+                        topLeft = Offset(width / 2, width / 2),
+                        size = Size(size.width - width, size.height - width),
+                        cornerRadius = CornerRadius((size.height - width) / 2),
+                        style = Stroke(width),
                     )
-                    val width = 0.75.dp.toPx()
-                    onDrawBehind {
-                        drawRect(fill)
-                        drawRoundRect(
-                            brush = edge,
-                            topLeft = Offset(width / 2, width / 2),
-                            size = Size(size.width - width, size.height - width),
-                            cornerRadius = CornerRadius((size.height - width) / 2),
-                            style = Stroke(width),
-                            alpha = glowStrength,
-                        )
-                    }
-                },
+                }
+            },
         )
     }
 }

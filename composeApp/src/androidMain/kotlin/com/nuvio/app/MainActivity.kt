@@ -91,6 +91,39 @@ open class MainActivity : AppCompatActivity() {
         )
     }
 
+    /** Ask the system for the display's highest refresh rate (90/120 Hz) at the current resolution. */
+    private fun requestHighRefreshRate() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
+        try {
+            @Suppress("DEPRECATION")
+            val activeDisplay: android.view.Display? =
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    this.display
+                } else {
+                    windowManager.defaultDisplay
+                }
+            if (activeDisplay == null) return
+            val current = activeDisplay.mode
+            val best = activeDisplay.supportedModes
+                .filter {
+                    it.physicalWidth == current.physicalWidth &&
+                        it.physicalHeight == current.physicalHeight
+                }
+                .maxByOrNull { it.refreshRate } ?: return
+            val params = window.attributes
+            params.preferredDisplayModeId = best.modeId
+            params.preferredRefreshRate = best.refreshRate
+            window.attributes = params
+        } catch (_: Throwable) {
+            // Best effort only: never block app start on display quirks.
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        requestHighRefreshRate()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         applyEdgeToEdge()

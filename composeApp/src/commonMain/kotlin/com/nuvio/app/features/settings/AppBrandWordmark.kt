@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
@@ -24,29 +25,30 @@ import org.jetbrains.compose.resources.getDrawableResourceBytes
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 
+internal val MoominCream = androidx.compose.ui.graphics.Color(0xFFF0DFCB)
+
 @Composable
 internal fun AppBrandWordmark(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     icon: AppIconOption? = null,
 ) {
-    val resource = rememberAppBrandWordmarkResource(icon)
-    val environment = rememberResourceEnvironment()
-    val bitmap by produceState(AppBrandWordmarkCache[resource], resource, environment) {
-        value = AppBrandWordmarkCache.load(resource, environment)
-    }
-    val loaded = bitmap
-    val painter = if (loaded != null) {
-        remember(loaded) { BitmapPainter(loaded) }
-    } else {
-        painterResource(resource)
-    }
-    Image(
-        painter = painter,
-        contentDescription = contentDescription,
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = modifier,
-        contentScale = ContentScale.Fit,
-    )
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        val heightDp = if (maxHeight.value.isFinite()) maxHeight.value else 48f
+        androidx.compose.material3.Text(
+            text = "MOOMIN",
+            color = MoominCream,
+            fontSize = (heightDp * 0.92f).sp,
+            lineHeight = (heightDp * 1.0f).sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+            letterSpacing = (heightDp * 0.05f).sp,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
 }
 
 @Composable

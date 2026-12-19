@@ -34,43 +34,5 @@ internal val LocalLaunchIcon = staticCompositionLocalOf { AppIconOption.ORIGINAL
 
 @Composable
 internal fun LaunchAnimation(onFinished: () -> Unit) {
-    val currentOnFinished by rememberUpdatedState(onFinished)
-    val icon = LocalLaunchIcon.current
-    val animationPath = if (icon == AppIconOption.ORIGINAL) {
-        "files/splash.json"
-    } else {
-        "files/splash_${icon.key}.json"
-    }
-    val result = rememberLottieComposition(cache = null) {
-        LottieCompositionSpec.JsonString(Res.readBytes(animationPath).decodeToString())
-    }
-    val setLoading = LocalLaunchAnimationLoading.current
-    if (setLoading != null && !result.isComplete) {
-        DisposableEffect(setLoading) {
-            setLoading(true)
-            onDispose { setLoading(false) }
-        }
-    }
-    val progress = remember { Animatable(0f) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(result.isComplete, lifecycle) {
-        if (!result.isComplete) return@LaunchedEffect
-        result.value?.let { animation ->
-            lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
-            withFrameNanos { }
-            progress.animateTo(1f, tween(animation.duration.inWholeMilliseconds.toInt(), easing = LinearEasing))
-        }
-        currentOnFinished()
-    }
-
-    val composition = result.value
-    Image(
-        painter = if (composition == null) {
-            painterResource(Res.drawable.launch_symbol)
-        } else {
-            rememberLottiePainter(composition, progress = { progress.value })
-        },
-        contentDescription = stringResource(Res.string.app_brand_name),
-        modifier = Modifier.size(220.dp),
-    )
+    MoominSplash(onFinished = onFinished)
 }
